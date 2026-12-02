@@ -8,7 +8,7 @@ secrets/
 
 # Patient and source data
 data/*.csv
-*.csv rule: data/generated/
+data/generated/
 
 # Database files and backups
 pgdata/
