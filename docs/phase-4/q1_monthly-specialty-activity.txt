@@ -1,0 +1,184 @@
+PHASE 4 — REPORTING ANALYTICS
+QUESTION 1 — MONTHLY SPECIALTY ACTIVITY
+
+OBJECTIVE
+Produce monthly encounter volumes and distinct patient counts
+grouped by medical specialty and visit type.
+
+REPORTING GRAIN
+One row per year, month, specialty, and visit type.
+
+SOURCE TABLES
+- reporting.fact_encounter
+- reporting.dim_date
+- reporting.dim_specialty
+
+MEASURES
+- Encounter volume
+- Distinct resolved patients
+
+DESIGN DECISIONS
+- Use admission date for monthly grouping.
+- Count distinct encounter IDs.
+- Exclude unknown patient dimension key 0 from patient counts.
+- Avoid joining diagnosis, procedure, and billing facts to prevent
+  unnecessary join fan-out.
+
+STATUS
+SQL drafted. Execution and validation pending.
+
+VALIDATION RESULTS
+
+Total encounters in fact_encounter: 138,688
+Overall distinct resolved patients: 40,506
+Grouped encounter total: 138,688
+Summed monthly patient counts: 137,294
+Number of grouped result rows: 864
+
+VALIDATION FINDINGS
+
+1. The grouped encounter total reconciles exactly with the
+   encounter fact table.
+2. The date and specialty joins did not exclude any encounters.
+3. Summed monthly patient counts exceed the overall distinct
+   patient count because patients can appear in multiple groups.
+4. Unknown patient keys were excluded from distinct patient counts.
+
+VALIDATION STATUS
+Passed.
+
+
+PERFORMANCE BENCHMARK
+
+Measurement method:
+EXPLAIN (ANALYZE, BUFFERS)
+
+Dataset:
+1x source dataset
+
+Warm execution measurements:
+Run 1: 1346.518 ms
+Run 2: 1286.501 ms
+Run 3: 1802.542 ms
+
+Median execution time:
+1346.518 ms
+
+Planning time:
+Run 1: 3.339 ms
+Run 2: 1.520 ms
+Run 3: 3.411 ms
+
+Query plan observations:
+- Sequential scan on fact_encounter.
+- Hash joins to dim_date and dim_specialty.
+- External merge sort.
+- Temporary disk usage of 8840 kB in the first observed plan.
+
+SOURCE BASELINE COMPARISON
+
+Phase 2 source baseline at 1x:
+2564.281 ms
+
+Phase 4 reporting-layer median at 1x:
+1346.518 ms
+
+Observed difference:
+Approximately 47.5% lower execution time.
+
+CAVEAT:
+This is an initial comparison. Measurement conditions must be
+confirmed as comparable before treating the difference as a
+definitive performance improvement.
+
+STATUS:
+Three warm runs completed. Cold-run and 3x reporting benchmark
+pending.
+
+
+3X DATASET PERFORMANCE BENCHMARK
+
+Dataset:
+3x scaled reporting dataset
+
+Encounter fact rows:
+416,064
+
+Result rows:
+864
+
+Measurement method:
+EXPLAIN (ANALYZE, BUFFERS)
+
+Warm execution measurements:
+Run 1: 3022.121 ms
+Run 2: 5099.607 ms
+Run 3: 3237.022 ms
+
+Median execution time:
+3237.022 ms
+
+Query plan observations:
+- Sequential scan on fact_encounter.
+- Hash joins to dim_date and dim_specialty.
+- External merge sort.
+- Temporary disk usage of 26520 kB.
+- All 416064 encounter rows processed.
+
+1X VS 3X COMPARISON
+
+1x median: 1346.518 ms
+3x median: 3237.022 ms
+
+Execution time increased by approximately 2.40 times
+while the encounter dataset increased by 3 times.
+
+The observed scaling is approximately linear.
+
+CAVEAT:
+Execution times varied between warm runs. The median is
+reported alongside all individual measurements. A cold-run
+measurement remains outstanding.
+
+STATUS:
+Three warm 3x benchmark runs completed.
+
+
+DATABASE-RESTART FIRST-RUN MEASUREMENT
+
+Dataset:
+1x reporting dataset
+
+Measurement method:
+EXPLAIN (ANALYZE, BUFFERS)
+
+Procedure:
+PostgreSQL container restarted before execution.
+
+Planning time:
+2.948 ms
+
+Execution time:
+924.241 ms
+
+Result rows:
+864
+
+Encounters processed:
+138688
+
+Query plan observations:
+- Sequential scan on fact_encounter.
+- Hash joins to dim_date and dim_specialty.
+- External merge sort.
+- Temporary disk usage of 8840 kB.
+- Shared buffer hits: 2357.
+
+CAVEAT:
+This is a database-restart first-run measurement, not a
+guaranteed disk-cold measurement. PostgreSQL reported shared
+buffer hits, and the operating system may have retained
+filesystem cache.
+
+STATUS:
+Q1 warm and database-restart first-run measurements completed.
