@@ -1,0 +1,112 @@
+PHASE 4 — REPORTING ANALYTICS
+QUESTION 2 — DIAGNOSIS-PROCEDURE COMBINATIONS
+
+OBJECTIVE
+Identify diagnosis-procedure combinations across the
+hospital network.
+
+REPORTING GRAIN
+One row per diagnosis-procedure combination.
+
+SOURCE TABLES
+- reporting.fact_diagnosis
+- reporting.fact_procedure
+
+JOIN CONDITION
+fact_diagnosis.encounter_id = fact_procedure.encounter_id
+
+MEASURE
+Number of distinct encounters containing each
+diagnosis-procedure combination.
+
+VALIDATION RESULTS
+
+Distinct diagnosis-procedure combinations: 555
+Summed combination encounter counts: 235126
+Highest encounters for one combination: 1568
+
+Encounters containing both diagnoses and procedures: 84536
+Raw joined detail rows: 237018
+
+VALIDATION FINDINGS
+
+1. The join produced 237018 detail rows from 84536
+   distinct encounters.
+2. An encounter can contain multiple diagnoses and
+   multiple procedures.
+3. The raw join therefore creates row multiplication.
+4. COUNT(DISTINCT encounter_id) prevents duplicate
+   encounter counting within each combination.
+5. Summed encounter counts across combinations can exceed
+   the number of qualifying encounters because an encounter
+   may contribute to multiple combinations.
+
+VALIDATION STATUS
+Passed.
+
+
+PERFORMANCE BENCHMARK
+
+Measurement method:
+EXPLAIN (ANALYZE, BUFFERS)
+
+1X DATASET — WARM RUNS
+
+Run 1: 2634.272 ms
+Run 2: 2074.837 ms
+Run 3: 2293.040 ms
+
+Median execution time:
+2293.040 ms
+
+3X DATASET — WARM RUNS
+
+Run 1: 11394.345 ms
+Run 2: 9401.275 ms
+Run 3: 9888.740 ms
+
+Median execution time:
+9888.740 ms
+
+1X VS 3X COMPARISON
+
+1x median: 2293.040 ms
+3x median: 9888.740 ms
+
+Execution time increased approximately 4.31 times
+while the dataset increased 3 times.
+
+QUERY PLAN OBSERVATION
+
+- JIT compilation was enabled in all three 3x runs.
+- JIT compilation time varied between runs.
+- The larger dataset produced substantially longer execution times.
+
+DATABASE-RESTART FIRST-RUN MEASUREMENT
+
+Dataset: 1x
+Planning time: 10.110 ms
+Execution time: 2319.382 ms
+Shared buffer hits: 188
+Shared buffer reads: 44
+
+CAVEAT
+
+The database-restart first-run measurement is not guaranteed
+to represent a fully cold disk-cache execution.
+
+CONCLUSION
+
+The diagnosis-procedure query correctly handles the
+many-to-many relationship by counting distinct encounters
+within each diagnosis-procedure combination.
+
+The 3x benchmark indicates that this join-and-aggregation
+workload scales less efficiently than the dataset size alone.
+
+STATUS
+
+Validation completed.
+Three 1x warm runs completed.
+Three 3x warm runs completed.
+Database-restart first-run measurement completed.

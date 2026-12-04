@@ -1,0 +1,88 @@
+PHASE 4 — REPORTING ANALYTICS
+QUESTION 3 — READMISSION RATES BY SPECIALTY
+
+OBJECTIVE
+Calculate readmission rates by specialty using the existing
+30-day readmission calculation.
+
+REPORTING GRAIN
+One row per specialty.
+
+SOURCE TABLES
+- reporting.fact_readmission
+- reporting.dim_specialty
+
+BUSINESS DEFINITION
+Readmission rate =
+Eligible encounters readmitted within 30 days
+divided by total eligible encounters, multiplied by 100.
+
+VALIDATION RESULTS
+
+Total encounters evaluated: 138688
+Eligible encounters: 137848
+Readmitted encounters: 33179
+Non-readmitted encounters: 104669
+Overall provisional readmission rate: 24.08%
+
+Ineligible encounters:
+- Invalid date range: 180
+- Missing discharge date: 565
+- Patient unresolved: 95
+
+SPECIALTY FINDINGS
+
+Highest rate:
+Oncology — 26.82%
+
+Lowest rate:
+Nephrology — 23.21%
+
+BUSINESS LIMITATION
+
+The current calculation does not exclude planned readmissions
+or transfers. The hospital must approve the definition before
+using these figures as an official performance or penalty measure.
+
+PERFORMANCE BENCHMARK
+
+Measurement method:
+EXPLAIN (ANALYZE, BUFFERS)
+
+1X DATASET — WARM RUNS
+Run 1: 163.145 ms
+Run 2: 181.049 ms
+Run 3: 315.217 ms
+
+Median: 181.049 ms
+
+3X DATASET — WARM RUNS
+Run 1: 1343.297 ms
+Run 2: 579.263 ms
+Run 3: 568.118 ms
+
+Median: 579.263 ms
+
+1X VS 3X COMPARISON
+1x median: 181.049 ms
+3x median: 579.263 ms
+
+Execution time increased approximately 3.20 times
+while the dataset increased 3 times.
+
+DATABASE-RESTART FIRST-RUN MEASUREMENT
+Dataset: 1x
+Planning time: 4.685 ms
+Execution time: 314.301 ms
+Shared buffer hits: 242
+Shared buffer reads: 40
+
+CAVEAT
+The database-restart first-run measurement is not guaranteed
+to represent a fully cold disk-cache execution.
+
+STATUS
+Validation completed.
+Three 1x warm runs completed.
+Three 3x warm runs completed.
+Database-restart first-run measurement completed.
