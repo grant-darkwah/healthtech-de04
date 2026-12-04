@@ -1,0 +1,180 @@
+HEALTHTECH ANALYTICS — PHASE 4 SUMMARY
+Reporting Analytics: Query Results, Validation and Performance
+
+1. PURPOSE AND METHOD
+
+Phase 4 implements and validates four reporting queries against the
+separate reporting schema. Each query was checked against source or
+fact-table totals where possible.
+
+Performance measurements used EXPLAIN (ANALYZE, BUFFERS). Three warm
+runs were collected for each query and the median execution time is
+reported. A separate first-run measurement followed a PostgreSQL
+container restart. This is a database-restart first run, not a guarantee
+of a fully cold operating-system cache.
+
+The 3x dataset was loaded into separate clinical_3x and reporting_3x
+schemas on the same PostgreSQL instance. The configured container
+resource limits remained unchanged.
+
+2. QUERY FINDINGS AND VALIDATION
+
+Q1 — MONTHLY SPECIALTY ACTIVITY
+
+Purpose:
+Report encounter volume and distinct patients by year, month,
+specialty and visit type.
+
+Validation:
+- Reporting encounter fact rows: 138,688.
+- Distinct resolved patients: 40,506.
+- Sum of grouped encounter counts: 138,688.
+- Query output groups: 864.
+- Summed monthly distinct-patient counts: 137,294.
+
+The grouped encounter total reconciles to the fact table. Monthly
+distinct-patient counts are not expected to equal the overall distinct
+patient count because a patient can appear in multiple reporting groups.
+
+Performance:
+- 1x warm median: 1,346.518 ms.
+- 1x database-restart first run: 924.241 ms.
+- 3x warm median: 3,237.022 ms.
+- 3x / 1x median ratio: approximately 2.40.
+
+The plan included a sequential scan, hash joins and an external merge
+sort using temporary disk space.
+
+Q2 — DIAGNOSIS-PROCEDURE COMBINATIONS
+
+Purpose:
+Report diagnosis and procedure combinations across encounters.
+
+Validation:
+- Distinct diagnosis-procedure combinations: 555.
+- Encounters with both diagnoses and procedures: 84,536.
+- Raw joined detail rows: 237,018.
+- Sum of encounter counts across combinations: 235,126.
+- Maximum encounter count for one combination: 1,568.
+
+An encounter can contain multiple diagnoses and multiple procedures.
+The many-to-many join therefore produces multiple combination rows.
+COUNT(DISTINCT encounter_id) prevents duplicate counting within an
+individual combination, but totals across combinations are not unique
+encounter totals and must not be interpreted as such.
+
+Performance:
+- 1x warm median: 2,293.040 ms.
+- 1x database-restart first run: 2,319.382 ms.
+- 3x warm median: 9,888.740 ms.
+- 3x / 1x median ratio: approximately 4.31.
+
+JIT compilation was active during the 3x runs. The query's observed
+runtime increased more than proportionally to the 3x data volume.
+
+Q3 — READMISSION RATES BY SPECIALTY
+
+Purpose:
+Calculate the percentage of eligible index encounters followed by
+another encounter for the same patient within 30 days.
+
+Validation:
+- Total readmission fact rows: 138,688.
+- Eligible encounters: 137,848.
+- Readmitted within 30 days: 33,179.
+- Not readmitted: 104,669.
+- Provisional overall rate: 24.08%.
+- Invalid date ranges: 180.
+- Missing discharge dates: 565.
+- Unresolved patients: 95.
+
+Specialty results (eligible, readmitted, rate):
+- Oncology: 15,426; 4,138; 26.82%.
+- General Surgery: 7,462; 1,850; 24.79%.
+- Cardiology: 9,047; 2,182; 24.12%.
+- General Medicine: 16,196; 3,895; 24.05%.
+- Paediatrics: 13,197; 3,155; 23.91%.
+- Pulmonology: 11,918; 2,841; 23.84%.
+- Psychiatry: 11,164; 2,639; 23.64%.
+- Emergency Medicine: 12,001; 2,813; 23.44%.
+- Obstetrics and Gynaecology: 9,708; 2,275; 23.43%.
+- Neurology: 9,086; 2,123; 23.37%.
+- Orthopaedics: 10,594; 2,471; 23.32%.
+- Nephrology: 12,049; 2,797; 23.21%.
+
+Oncology has the highest observed rate (26.82%) and Nephrology the
+lowest (23.21%). These are descriptive results, not evidence of
+causation.
+
+The readmission definition remains provisional. The current calculation
+does not apply agreed exclusions for planned readmissions, transfers,
+deaths or other clinical/business rules. The hospital must approve the
+measure definition before it is used for official performance or
+penalty reporting.
+
+Performance:
+- 1x warm median: 181.049 ms.
+- 1x database-restart first run: 314.301 ms.
+- 3x warm median: 579.263 ms.
+- 3x / 1x median ratio: approximately 3.20.
+
+Q4 — REVENUE BY SPECIALTY AND MONTH
+
+Purpose:
+Report billing record counts, charges and payments by year, month
+and specialty.
+
+Validation:
+- Billing fact rows: 136,612.
+- Monthly specialty groups: 312.
+- Total charges: 265,274,207.01.
+- Total paid: 183,612,932.65.
+- Grouped billing records reconcile to 136,612.
+- Grouped charges and payments reconcile to the billing fact totals.
+
+Charges and payments are reported separately. They represent different
+financial measures and should not be used interchangeably.
+
+Performance:
+- 1x warm median: 863.783 ms.
+- 1x database-restart first run: 945.653 ms.
+- 3x warm median: 2,730.573 ms.
+- 3x / 1x median ratio: approximately 3.16.
+
+The billing fact's specialty attribution is copied from the encounter.
+The source contains specialty inconsistencies, so this attribution
+requires business review.
+
+3. CROSS-QUERY PERFORMANCE SUMMARY
+
+Query | 1x warm median | 1x restart first run | 3x warm median
+Q1    | 1,346.518 ms  | 924.241 ms           | 3,237.022 ms
+Q2    | 2,293.040 ms  | 2,319.382 ms         | 9,888.740 ms
+Q3    | 181.049 ms    | 314.301 ms           | 579.263 ms
+Q4    | 863.783 ms    | 945.653 ms           | 2,730.573 ms
+
+The 3x dataset does not produce identical scaling behavior across
+queries. Q2 is the most expensive of the four at both data scales.
+Q3 is the fastest in the measured workload. These timings apply to
+the tested environment and dataset; they are not universal performance
+guarantees.
+
+4. OVERALL CONCLUSIONS
+
+The reporting layer supports the four requested analytical query
+patterns without directing reporting queries to the clinical schema.
+Independent fact tables reduce the risk of accidental fact-to-fact
+join multiplication. Q2 still intentionally combines diagnosis and
+procedure detail, so its many-to-many grain must be understood when
+interpreting totals.
+
+The validation checks demonstrate reconciliation for encounter counts
+and billing totals. Readmission results remain provisional until the
+hospital approves the clinical definition and exclusions. Specialty
+attribution and historical provider department reconstruction also
+have limitations documented in the project diagnosis and architecture
+decisions.
+
+The reporting schema is logically separate from the clinical schema,
+but both use the same PostgreSQL instance and therefore share physical
+compute, memory and storage resources.
