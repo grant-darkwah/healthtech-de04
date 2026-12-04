@@ -1,0 +1,179 @@
+
+// PHASE 3: REPORTING LAYER
+// Dimension tables
+
+Table dim_patient {
+  patient_key bigint [pk, increment]
+  patient_id integer [unique]
+  first_name varchar(100)
+  last_name varchar(100)
+  date_of_birth date
+  sex varchar(20)
+  city varchar(100)
+  region varchar(100)
+  registered_at timestamp
+}
+
+Table dim_department {
+  department_key bigint [pk, increment]
+  department_id integer [unique]
+  department_name varchar(150)
+  hospital_id integer
+  hospital_name varchar(150)
+}
+
+Table dim_specialty {
+  specialty_key bigint [pk, increment]
+  specialty_id integer [unique]
+  specialty_name varchar(150)
+}
+
+Table dim_date {
+  date_key integer [pk]
+  full_date date [unique]
+  day_number integer
+  day_name varchar(15)
+  month_number integer
+  month_name varchar(15)
+  quarter_number integer
+  year_number integer
+}
+
+Table dim_provider {
+  provider_key bigint [pk, increment]
+  provider_id integer
+  full_name varchar(150)
+  specialty_key bigint
+  department_key bigint
+  npi varchar(20)
+  active boolean
+  hired_at timestamp
+
+  valid_from date
+  valid_to date
+  is_current boolean
+
+  indexes {
+    (provider_id, is_current)
+  }
+}
+
+// Dimension relationships
+
+Ref: dim_provider.specialty_key > dim_specialty.specialty_key
+Ref: dim_provider.department_key > dim_department.department_key
+
+
+
+//////////////////////////////////////////////////////
+// FACT TABLES
+//////////////////////////////////////////////////////
+
+// One row per clinical encounter
+Table fact_encounter {
+  encounter_key bigint [pk, increment]
+  encounter_id integer [unique]
+
+  patient_key bigint
+  provider_key bigint
+  specialty_key bigint
+  department_key bigint
+
+  admission_date_key integer
+  discharge_date_key integer
+
+  admission_date date
+  discharge_date date
+
+  visit_type varchar(30)
+  admission_source varchar(50)
+  discharge_disposition varchar(50)
+}
+
+// One row per diagnosis recorded for an encounter
+Table fact_diagnosis {
+  diagnosis_key bigint [pk, increment]
+  diagnosis_id integer [unique]
+  encounter_id integer
+
+  diagnosis_code varchar(20)
+  diagnosis_description text
+  is_primary boolean
+  diagnosed_date_key integer
+}
+
+// One row per procedure performed during an encounter
+Table fact_procedure {
+  procedure_key bigint [pk, increment]
+  procedure_id integer [unique]
+  encounter_id integer
+
+  provider_key bigint
+  procedure_code varchar(20)
+  procedure_description text
+  performed_date_key integer
+}
+
+// One row per billing record
+Table fact_billing {
+  billing_key bigint [pk, increment]
+  billing_id integer [unique]
+  encounter_id integer
+
+  specialty_key bigint
+  billed_date_key integer
+
+  charge_amount numeric(12,2)
+  paid_amount numeric(12,2)
+  payer_type varchar(50)
+  payment_status varchar(30)
+}
+
+// One row per discharge evaluated for readmission
+Table fact_readmission {
+  readmission_key bigint [pk, increment]
+
+  patient_key bigint
+  specialty_key bigint
+
+  index_encounter_id integer [unique]
+  next_encounter_id integer
+
+  discharge_date_key integer
+  next_encounter_date_key integer
+
+  days_to_readmission integer
+  is_eligible boolean
+  eligibility_status varchar(50)
+  readmitted_within_30_days boolean
+  definition_version varchar(20)
+}
+
+//////////////////////////////////////////////////////
+// FACT-TO-DIMENSION RELATIONSHIPS
+//////////////////////////////////////////////////////
+
+// Encounter relationships
+Ref: fact_encounter.patient_key > dim_patient.patient_key
+Ref: fact_encounter.provider_key > dim_provider.provider_key
+Ref: fact_encounter.specialty_key > dim_specialty.specialty_key
+Ref: fact_encounter.department_key > dim_department.department_key
+Ref: fact_encounter.admission_date_key > dim_date.date_key
+Ref: fact_encounter.discharge_date_key > dim_date.date_key
+
+// Procedure relationships
+Ref: fact_procedure.provider_key > dim_provider.provider_key
+Ref: fact_procedure.performed_date_key > dim_date.date_key
+
+// Diagnosis relationships
+Ref: fact_diagnosis.diagnosed_date_key > dim_date.date_key
+
+// Billing relationships
+Ref: fact_billing.specialty_key > dim_specialty.specialty_key
+Ref: fact_billing.billed_date_key > dim_date.date_key
+
+// Readmission relationships
+Ref: fact_readmission.patient_key > dim_patient.patient_key
+Ref: fact_readmission.specialty_key > dim_specialty.specialty_key
+Ref: fact_readmission.discharge_date_key > dim_date.date_key
+Ref: fact_readmission.next_encounter_date_key > dim_date.date_key
