@@ -1,0 +1,335 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "dim_patient",
+        "schemaName": "public",
+        "x": 777.5001930414244,
+        "y": -39.44186046511629
+      },
+      {
+        "name": "dim_department",
+        "schemaName": "public",
+        "x": -798.2093023255813,
+        "y": 147.93023255813966
+      },
+      {
+        "name": "dim_specialty",
+        "schemaName": "public",
+        "x": -768.8139534883721,
+        "y": 736.8372093023256
+      },
+      {
+        "name": "dim_date",
+        "schemaName": "public",
+        "x": 1224.5581395348836,
+        "y": 686.2558139534884
+      },
+      {
+        "name": "dim_provider",
+        "schemaName": "public",
+        "x": -496.23805414244197,
+        "y": 1105.1162790697672
+      },
+      {
+        "name": "fact_encounter",
+        "schemaName": "public",
+        "x": 379.4418604651166,
+        "y": 203.7209302325582
+      },
+      {
+        "name": "fact_diagnosis",
+        "schemaName": "public",
+        "x": 841.3470657703485,
+        "y": -37.20930232558139
+      },
+      {
+        "name": "fact_procedure",
+        "schemaName": "public",
+        "x": -70.69745866642461,
+        "y": 765.6511627906975
+      },
+      {
+        "name": "fact_billing",
+        "schemaName": "public",
+        "x": -131.17934683866315,
+        "y": 370.65116279069775
+      },
+      {
+        "name": "fact_readmission",
+        "schemaName": "public",
+        "x": 328,
+        "y": 769.4418604651162
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "specialty_key"
+        ],
+        "firstTableName": "dim_provider",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "specialty_key"
+        ],
+        "secondTableName": "dim_specialty",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "department_key"
+        ],
+        "firstTableName": "dim_provider",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "department_key"
+        ],
+        "secondTableName": "dim_department",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "patient_key"
+        ],
+        "firstTableName": "fact_encounter",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "patient_key"
+        ],
+        "secondTableName": "dim_patient",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "provider_key"
+        ],
+        "firstTableName": "fact_encounter",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "provider_key"
+        ],
+        "secondTableName": "dim_provider",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "specialty_key"
+        ],
+        "firstTableName": "fact_encounter",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "specialty_key"
+        ],
+        "secondTableName": "dim_specialty",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "department_key"
+        ],
+        "firstTableName": "fact_encounter",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "department_key"
+        ],
+        "secondTableName": "dim_department",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "admission_date_key"
+        ],
+        "firstTableName": "fact_encounter",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "discharge_date_key"
+        ],
+        "firstTableName": "fact_encounter",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "provider_key"
+        ],
+        "firstTableName": "fact_procedure",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "provider_key"
+        ],
+        "secondTableName": "dim_provider",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "performed_date_key"
+        ],
+        "firstTableName": "fact_procedure",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "diagnosed_date_key"
+        ],
+        "firstTableName": "fact_diagnosis",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "specialty_key"
+        ],
+        "firstTableName": "fact_billing",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "specialty_key"
+        ],
+        "secondTableName": "dim_specialty",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "billed_date_key"
+        ],
+        "firstTableName": "fact_billing",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "patient_key"
+        ],
+        "firstTableName": "fact_readmission",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "patient_key"
+        ],
+        "secondTableName": "dim_patient",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "specialty_key"
+        ],
+        "firstTableName": "fact_readmission",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "specialty_key"
+        ],
+        "secondTableName": "dim_specialty",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "discharge_date_key"
+        ],
+        "firstTableName": "fact_readmission",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "next_encounter_date_key"
+        ],
+        "firstTableName": "fact_readmission",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "date_key"
+        ],
+        "secondTableName": "dim_date",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      }
+    ],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

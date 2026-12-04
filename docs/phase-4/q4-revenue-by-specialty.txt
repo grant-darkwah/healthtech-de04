@@ -1,0 +1,83 @@
+PHASE 4 — REPORTING ANALYTICS
+QUESTION 4 — MONTHLY REVENUE BY SPECIALTY
+
+OBJECTIVE
+Report monthly billing charges and payments received
+grouped by medical specialty.
+
+REPORTING GRAIN
+One row per year, month, and specialty.
+
+SOURCE TABLES
+- reporting.fact_billing
+- reporting.dim_date
+- reporting.dim_specialty
+
+MEASURES
+- Number of billing records
+- Total charges
+- Total payments received
+
+VALIDATION RESULTS
+
+Monthly specialty groups: 312
+Grouped billing records: 136612
+Grouped total charges: 265274207.01
+Grouped total paid: 183612932.65
+
+BILLING FACT TOTALS
+
+Billing records: 136612
+Total charges: 265274207.01
+Total paid: 183612932.65
+
+VALIDATION FINDINGS
+
+1. Grouped billing records reconcile exactly with the
+   billing fact table.
+2. Grouped total charges reconcile exactly.
+3. Grouped total payments reconcile exactly.
+4. Date and specialty joins did not exclude billing records.
+5. Charges and payments are reported separately because
+   amounts billed and amounts collected are different measures.
+
+VALIDATION STATUS
+Passed.
+PERFORMANCE BENCHMARKS
+
+Method: Three warm EXPLAIN (ANALYZE, BUFFERS) runs; report the median.
+A PostgreSQL restart was performed before the separate 1x first-run
+measurement. A restart does not guarantee a fully cold operating-system
+cache.
+
+1x warm execution times:
+- Run 1: 940.385 ms
+- Run 2: 629.235 ms
+- Run 3: 863.783 ms
+- Median: 863.783 ms
+
+1x database-restart first run:
+- Planning time: 10.233 ms
+- Execution time: 945.653 ms
+- Planning buffers: 326 shared hits, 52 reads
+
+3x warm execution times:
+- Run 1: 3154.737 ms
+- Run 2: 2180.023 ms
+- Run 3: 2730.573 ms
+- Median: 2730.573 ms
+
+3x planning times:
+- Run 1: 5.416 ms
+- Run 2: 2.511 ms
+- Run 3: 2.210 ms
+
+The 3x median is approximately 3.16 times the 1x median.
+
+INTERPRETATION AND LIMITATIONS
+
+The query reconciles exactly to the billing fact totals. Both charges
+and payments are reported to avoid treating billed revenue and collected
+revenue as interchangeable. Specialty attribution uses the specialty
+recorded on the encounter and copied into the billing fact. Source
+specialty inconsistencies remain a limitation and require business review.
